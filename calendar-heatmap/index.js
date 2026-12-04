@@ -312,41 +312,134 @@
         return legend;
     }
 
+    // FORK(tbspedia): touch/pointer support, viewport clamping, textContent, ownerDocument
     function attachTooltip(root, formatter) {
-        if (typeof document === 'undefined') return;
-        let tooltip = document.createElement('div');
+        const doc = root && root.ownerDocument ? root.ownerDocument : (typeof document !== 'undefined' ? document : null);
+        if (!doc || !doc.body) return;
+        const win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+
+        let tooltip = doc.createElement('div');
         tooltip.className = 'easy-tracker-heatmap-tooltip';
         tooltip.style.display = 'none';
-        document.body.appendChild(tooltip);
+        doc.body.appendChild(tooltip);
 
-        const handleMouseMove = (event) => {
-            const target = event.target.closest('.easy-tracker-heatmap-day');
-            if (!target || !root.contains(target)) {
+        let hideTimer = null;
+
+        const hideTooltip = () => {
+            if (hideTimer) {
+                clearTimeout(hideTimer);
+                hideTimer = null;
+            }
+            if (tooltip) {
                 tooltip.style.display = 'none';
+            }
+        };
+
+        const positionTooltip = (anchorX, anchorY, above) => {
+            if (!tooltip) return;
+            const scrollX = win ? (win.scrollX || win.pageXOffset || 0) : 0;
+            const scrollY = win ? (win.scrollY || win.pageYOffset || 0) : 0;
+            const viewportWidth = doc.documentElement ? doc.documentElement.clientWidth : (win ? win.innerWidth : 0);
+            const viewportHeight = doc.documentElement ? doc.documentElement.clientHeight : (win ? win.innerHeight : 0);
+
+            tooltip.style.display = 'block';
+            const rect = tooltip.getBoundingClientRect();
+            const margin = 8;
+
+            let left = above ? anchorX - rect.width / 2 : anchorX + 10;
+            let top = above ? anchorY - rect.height - 10 : anchorY + 10;
+
+            if (viewportWidth > 0) {
+                const minLeft = scrollX + margin;
+                const maxLeft = Math.max(minLeft, scrollX + viewportWidth - rect.width - margin);
+                left = Math.min(Math.max(left, minLeft), maxLeft);
+            }
+            if (viewportHeight > 0) {
+                const minTop = scrollY + margin;
+                const maxTop = Math.max(minTop, scrollY + viewportHeight - rect.height - margin);
+                if (above && top < minTop) {
+                    top = anchorY + 14;
+                }
+                top = Math.min(Math.max(top, minTop), maxTop);
+            }
+
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+        };
+
+        const showForTarget = (target, anchorX, anchorY, above) => {
+            if (!tooltip) return;
+            tooltip.textContent = formatter(target.dataset);
+            positionTooltip(anchorX, anchorY, above);
+        };
+
+        const handlePointerMove = (event) => {
+            if (event.pointerType === 'touch') return;
+            const target = event.target && event.target.closest ? event.target.closest('.easy-tracker-heatmap-day') : null;
+            if (!target || !root.contains(target)) {
+                hideTooltip();
                 return;
             }
-            tooltip.innerHTML = formatter(target.dataset);
-            tooltip.style.display = 'block';
-            tooltip.style.left = `${event.pageX + 10}px`;
-            tooltip.style.top = `${event.pageY + 10}px`;
+            showForTarget(target, event.pageX, event.pageY, false);
         };
 
-        const handleMouseLeave = () => {
-            tooltip.style.display = 'none';
+        const handlePointerLeave = (event) => {
+            if (event.pointerType === 'touch') return;
+            hideTooltip();
         };
 
-        root.addEventListener('mousemove', handleMouseMove);
-        root.addEventListener('mouseleave', handleMouseLeave);
+        const handlePointerDown = (event) => {
+            if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+            const target = event.target && event.target.closest ? event.target.closest('.easy-tracker-heatmap-day') : null;
+            if (!target || !root.contains(target)) {
+                hideTooltip();
+                return;
+            }
+            const rect = target.getBoundingClientRect();
+            const scrollX = win ? (win.scrollX || win.pageXOffset || 0) : 0;
+            const scrollY = win ? (win.scrollY || win.pageYOffset || 0) : 0;
+            showForTarget(target, scrollX + rect.left + rect.width / 2, scrollY + rect.top, true);
+            if (hideTimer) clearTimeout(hideTimer);
+            hideTimer = setTimeout(hideTooltip, 3000);
+        };
+
+        const handleDocumentPointerDown = (event) => {
+            if (!root.contains(event.target)) {
+                hideTooltip();
+            }
+        };
+
+        const handleScroll = () => {
+            hideTooltip();
+        };
+
+        root.addEventListener('pointermove', handlePointerMove);
+        root.addEventListener('pointerleave', handlePointerLeave);
+        root.addEventListener('pointerdown', handlePointerDown);
+        doc.addEventListener('pointerdown', handleDocumentPointerDown);
+        if (win) {
+            win.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+        }
 
         return () => {
-            root.removeEventListener('mousemove', handleMouseMove);
-            root.removeEventListener('mouseleave', handleMouseLeave);
+            if (hideTimer) {
+                clearTimeout(hideTimer);
+                hideTimer = null;
+            }
+            root.removeEventListener('pointermove', handlePointerMove);
+            root.removeEventListener('pointerleave', handlePointerLeave);
+            root.removeEventListener('pointerdown', handlePointerDown);
+            doc.removeEventListener('pointerdown', handleDocumentPointerDown);
+            if (win) {
+                win.removeEventListener('scroll', handleScroll, { capture: true });
+            }
             if (tooltip && tooltip.parentNode) {
                 tooltip.parentNode.removeChild(tooltip);
             }
             tooltip = null;
         };
     }
+    // END FORK
 
     class CalendarHeatmap {
         constructor(container, data = [], options = {}) {
@@ -484,6 +577,12 @@
                     const dateLabel = Number.isNaN(parsed.getTime()) ? dataset.date : dateFormatter.format(parsed);
                     return languageConfig.tooltip ? languageConfig.tooltip(value, dateLabel) : LANGUAGE_CONFIG.en.tooltip(value, dateLabel);
                 };
+                // FORK(tbspedia): set aria-label on each day square for accessibility
+                const dayNodes = root.querySelectorAll('.easy-tracker-heatmap-day');
+                dayNodes.forEach((node) => {
+                    node.setAttribute('aria-label', tooltipFormatter(node.dataset));
+                });
+                // END FORK
                 this.tooltipDisposer = attachTooltip(root, tooltipFormatter);
             }
         }

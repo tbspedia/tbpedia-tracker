@@ -1,0 +1,25 @@
+name: Mirror Update
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: upstream-mirror
+          fetch-depth: 0
+
+      - name: Fast-forward upstream-mirror
+        run: |
+          git remote add upstream https://github.com/hunter-ji/obsidian-easy-tracker.git || true
+          git fetch upstream main --no-tags
+          git merge --ff-only upstream/main
+          git push origin upstream-mirror

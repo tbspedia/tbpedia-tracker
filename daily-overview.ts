@@ -1,5 +1,7 @@
-import { Translator } from './locales';
-import { Entry } from './entry-types';
+// FORK(tbspedia): use locales/index and check-in-types
+import { PluralTranslator, Translator } from './locales/index';
+import { CheckIn } from './check-in-types';
+// END FORK
 
 // Daily overview interface
 export interface DailyOverview {
@@ -21,7 +23,9 @@ const dateFromKey = (key: string): Date => {
     return new Date(year, (month || 1) - 1, day || 1);
 }
 
-export const computeDailyOverview = (entries: Entry[]): DailyOverview => {
+// FORK(tbspedia): accept CheckIn[]
+export const computeDailyOverview = (entries: CheckIn[]): DailyOverview => {
+// END FORK
     const dates = new Set<string>();
     let earliestKey: string | null = null;
 
@@ -68,10 +72,16 @@ export const computeDailyOverview = (entries: Entry[]): DailyOverview => {
     return { hasEntries, hasToday, streak, lastMissing };
 }
 
-export const buildDailyOverview = (container: HTMLElement, overview: DailyOverview, t: Translator): void => {
+// FORK(tbspedia): support pluralized streakValue via tPlural
+export const buildDailyOverview = (container: HTMLElement, overview: DailyOverview, t: Translator, tPlural?: PluralTranslator): void => {
 	container.addClass('easy-tracker-card');
     container.setAttr('id', 'easy-tracker-daily-overview');
     container.createEl('div', { cls: 'easy-tracker-card-title', text: t('overview.title') });
+
+	const streakCount = overview.hasEntries ? overview.streak : 0;
+	const streakText = tPlural
+		? tPlural('overview.streakValue', streakCount)
+		: t(streakCount === 1 ? 'overview.streakValue.one' : 'overview.streakValue.other', { count: String(streakCount) });
 
 	const metrics: Array<{ label: string; value: string; hint?: string; modifier?: string }> = [
 		{
@@ -82,7 +92,7 @@ export const buildDailyOverview = (container: HTMLElement, overview: DailyOvervi
 		},
 		{
             label: t('overview.streakLabel'),
-            value: t('overview.streakValue', { count: String(overview.hasEntries ? overview.streak : 0) }),
+            value: streakText,
             hint: overview.hasEntries && overview.streak > 0 ? t('overview.streakHint.active') : t('overview.streakHint.inactive'),
 		},
 		{
@@ -91,6 +101,7 @@ export const buildDailyOverview = (container: HTMLElement, overview: DailyOvervi
             hint: overview.lastMissing ? t('overview.gapHint.present') : t('overview.gapHint.none'),
 		},
 	];
+// END FORK
 
     const grid = container.createDiv({ cls: 'easy-tracker-daily-overview__grid' });
 	for (const metric of metrics) {

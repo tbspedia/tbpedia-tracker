@@ -1,7 +1,7 @@
 {
-	"id": "easy-tracker",
-	"name": "Easy Tracker",
-	"version": "1.0.6",
+	"id": "tbpedia-tracker",
+	"name": "Tbpedia Tracker",
+	"version": "1.0.0",
 	"minAppVersion": "1.8.0",
 	"description": "Instantly track goals and habits. Simple, beautiful, and configuration-free.",
 	"author": "Hunter Ji",

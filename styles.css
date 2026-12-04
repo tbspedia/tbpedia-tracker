@@ -243,3 +243,10 @@
     color: var(--text-muted);
     line-height: var(--easy-tracker-heatmap-size);
 }
+
+/* FORK(tbspedia): keep heatmap tooltip within mobile viewport */
+.easy-tracker-heatmap-tooltip {
+    max-width: calc(100vw - 16px);
+    white-space: nowrap;
+}
+/* END FORK */

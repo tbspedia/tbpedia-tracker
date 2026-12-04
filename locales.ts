@@ -1,7 +1,9 @@
 export type LocaleCode = 'en' | 'zh-CN';
 export type LanguageSetting = 'system' | LocaleCode;
 
-const en = {
+// FORK(tbspedia): export en for composition in locales/
+export const en = {
+// END FORK
 	'notice.noActiveMarkdownView': 'No active Markdown view',
 	'notice.alreadyCheckedIn': 'Already checked in today',
 	'notice.editorUnavailable': 'Editor instance not available',
@@ -45,7 +47,9 @@ const en = {
 
 export type LocaleKey = keyof typeof en;
 
-const zhCN: Record<LocaleKey, string> = {
+// FORK(tbspedia): export zhCN for composition in locales/
+export const zhCN: Record<LocaleKey, string> = {
+// END FORK
 	'notice.noActiveMarkdownView': '没有打开的 Markdown 视图',
 	'notice.alreadyCheckedIn': '今天已经打卡了',
 	'notice.editorUnavailable': '无法获取编辑器实例',

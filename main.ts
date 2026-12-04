@@ -1,6 +1,18 @@
 import { Editor, MarkdownView, Notice, Plugin, getLanguage } from 'obsidian';
-import { hasTodayEntry, insertTodayEntry } from './utils';
-import { createTranslator, LocaleCode, LocaleKey, normalizeLocaleCode, Translator } from './locales';
+// FORK(tbspedia): use check-in-store, check-in-types, and locales/index
+import { CheckIn } from './check-in-types';
+import { addCheckIn, hasCheckInOn, readCheckIns } from './check-in-store';
+import {
+	createPluralTranslator,
+	createTranslator,
+	LocaleCode,
+	LocaleKey,
+	PluralTranslator,
+	resolveLocale,
+	Translator,
+} from './locales/index';
+import { registerHeatmapLanguages } from './locales/heatmap-languages';
+// END FORK
 import { HeatmapRenderChild, ButtonsRenderChild, DailyOverviewRenderChild } from './render-markdown-render-children';
 import { EasyTrackerPluginSettings, DEFAULT_SETTINGS, EasyTrackerSettingTab } from './setting-tab';
 
@@ -8,7 +20,10 @@ export default class EasyTrackerPlugin extends Plugin {
 	settings: EasyTrackerPluginSettings;
 	public locale: LocaleCode = 'en';
 	public translator: Translator = createTranslator('en');
-	private lastCheckInTime = 0;
+	// FORK(tbspedia): plural translator and per-file check-in throttle
+	public pluralTranslator: PluralTranslator = createPluralTranslator('en');
+	private lastCheckInTimes: Map<string, number> = new Map();
+	// END FORK
 
 	public t(key: LocaleKey, vars?: Record<string, string | number>): string {
 		return this.translator(key, vars);
@@ -19,9 +34,12 @@ export default class EasyTrackerPlugin extends Plugin {
 	}
 
 	public refreshLocale(): void {
-		const resolved = normalizeLocaleCode(this.getSystemLocale());
+		// FORK(tbspedia): resolve all 13 supported locales from Obsidian language
+		const resolved = resolveLocale(this.getSystemLocale());
 		this.locale = resolved;
 		this.translator = createTranslator(resolved);
+		this.pluralTranslator = createPluralTranslator(resolved);
+		// END FORK
 		this.triggerRefresh();
 	}
 
@@ -33,67 +51,61 @@ export default class EasyTrackerPlugin extends Plugin {
 		this.app.workspace.trigger('easy-tracker-setting:refresh');
 	}
 
-	// Get the active Markdown view or notify the user
-	private getActiveMarkdownView(): MarkdownView | null {
-		const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-		if (!view) {
-			new Notice(this.t('notice.noActiveMarkdownView'));
-			return null;
+	// FORK(tbspedia): resolve check-ins by sourcePath instead of active view editor
+	public hasNoteFile(sourcePath: string): boolean {
+		return Boolean(sourcePath && this.app.vault.getFileByPath(sourcePath));
+	}
+
+	public getCheckIns(sourcePath: string): CheckIn[] {
+		if (!sourcePath) return [];
+		const file = this.app.vault.getFileByPath(sourcePath);
+		if (!file) return [];
+		return readCheckIns(this.app, file);
+	}
+
+	public isCheckedInToday(sourcePath: string): boolean {
+		const checkIns = this.getCheckIns(sourcePath);
+		return hasCheckInOn(checkIns, new Date());
+	}
+
+	public async checkIn(sourcePath: string, value: number): Promise<boolean> {
+		const file = sourcePath ? this.app.vault.getFileByPath(sourcePath) : null;
+		if (!file) {
+			new Notice(this.t('notice.noteUnavailable'));
+			return false;
 		}
-		return view;
-	}
 
-	// Read the current note content safely
-	public getActiveContent(): string {
-		const view = this.getActiveMarkdownView();
-		return view ? (view.editor.getValue() || '') : '';
-	}
-
-	public isTodayCheckedIn(): boolean {
-		const view = this.getActiveMarkdownView();
-		if (!view) return false;
-
-		const content = view.editor.getValue() || '';
-		return hasTodayEntry(content);
-	}
-
-	// Safely insert today's entry with a value (prevents duplicates)
-	public insertEntry(value: number): boolean {
 		const now = Date.now();
-		if (now - this.lastCheckInTime < 1000) {
+		const lastTime = this.lastCheckInTimes.get(file.path) ?? 0;
+		if (now - lastTime < 1000) {
 			new Notice(this.t('notice.checkInTooFast'));
 			return false;
 		}
-		this.lastCheckInTime = now;
+		this.lastCheckInTimes.set(file.path, now);
 
-		const view = this.getActiveMarkdownView();
-		if (!view) return false;
-
-		if (view.getMode() !== 'source') {
-			new Notice(this.t('notice.onlyCheckInInEditMode'));
+		try {
+			const outcome = await addCheckIn(this.app, file, new Date(), value);
+			if (outcome === 'already-checked-in') {
+				new Notice(this.t('notice.alreadyCheckedIn'));
+				return false;
+			}
+			return true;
+		} catch (error) {
+			console.error('tbpedia-tracker: failed to save check-in', error);
+			new Notice(this.t('notice.checkInFailed'));
 			return false;
 		}
-
-		const content = view.editor.getValue() || '';
-		if (hasTodayEntry(content)) {
-			new Notice(this.t('notice.alreadyCheckedIn'));
-			return false;
-		}
-
-		const editor = view.editor;
-		if (!editor) {
-			new Notice(this.t('notice.editorUnavailable'));
-			return false;
-		}
-		insertTodayEntry(editor, value);
-
-		// update
-		this.triggerRefresh();
-
-		return true;
 	}
+	// END FORK
 
 	async onload() {
+		// FORK(tbspedia): register extra heatmap languages and refresh once metadataCache resolves
+		registerHeatmapLanguages();
+		this.registerEvent(this.app.metadataCache.on('resolved', () => {
+			this.triggerRefresh();
+		}));
+		// END FORK
+
 		// Load settings (includes migration from legacy weakStart)
 		await this.loadSettings();
 		this.refreshLocale();
@@ -107,7 +119,9 @@ export default class EasyTrackerPlugin extends Plugin {
 
 		// Render a yearly calendar heatmap from entries in the current note
 		this.registerMarkdownCodeBlockProcessor('easy-tracker-year-calendar-heatmap', (source, el, ctx) => {
-			ctx.addChild(new HeatmapRenderChild(this, el, source));
+			// FORK(tbspedia): pass ctx.sourcePath
+			ctx.addChild(new HeatmapRenderChild(this, el, source, ctx.sourcePath));
+			// END FORK
 		});
 
 		// Render a group of buttons that insert today's entry with a value
@@ -118,11 +132,15 @@ export default class EasyTrackerPlugin extends Plugin {
 		//  More   | 3
 		// ```
 		this.registerMarkdownCodeBlockProcessor("easy-tracker-buttons", (source, el, ctx) => {
-			ctx.addChild(new ButtonsRenderChild(this, el, source));
+			// FORK(tbspedia): pass ctx.sourcePath
+			ctx.addChild(new ButtonsRenderChild(this, el, source, ctx.sourcePath));
+			// END FORK
 		});
 
 		this.registerMarkdownCodeBlockProcessor("easy-tracker-daily-overview", (_source, el, ctx) => {
-			ctx.addChild(new DailyOverviewRenderChild(this, el));
+			// FORK(tbspedia): pass ctx.sourcePath
+			ctx.addChild(new DailyOverviewRenderChild(this, el, ctx.sourcePath));
+			// END FORK
 		});
 
 		// Insert a bare heatmap block

@@ -18,6 +18,13 @@
       "@typescript-eslint/no-unused-vars": ["error", { "args": "none" }],
       "@typescript-eslint/ban-ts-comment": "off",
       "no-prototype-builtins": "off",
-      "@typescript-eslint/no-empty-function": "off"
+      "@typescript-eslint/no-empty-function": "off",
+      "no-restricted-imports": [
+        "error",
+        {
+          "paths": ["fs", "path", "os", "child_process", "crypto", "electron"],
+          "patterns": ["node:*"]
+        }
+      ]
     } 
   }

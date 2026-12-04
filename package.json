@@ -1,6 +1,6 @@
 {
-	"name": "easy-tracker",
-	"version": "1.0.1",
+	"name": "tbpedia-tracker",
+	"version": "1.0.0",
 	"description": "Instantly track goals and habits. Simple, beautiful, and configuration-free.",
 	"author": "HunterJi",
 	"authorUrl": "https://hunterji.com",
@@ -9,7 +9,7 @@
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
 		"version": "node version-bump.mjs && git add manifest.json versions.json",
-		"lint": "eslint . --ext .ts"
+		"lint": "ESLINT_USE_FLAT_CONFIG=false eslint . --ext .ts"
 	},
 	"keywords": [
 		"obsidian",
