@@ -1,0 +1,65 @@
+name: Fork Guard
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Verify fork identity
+        run: |
+          id=$(node -e "console.log(require('./manifest.json').id)")
+          if [ "$id" != "tbpedia-tracker" ]; then
+            echo "manifest.json id must be tbpedia-tracker (got: $id)"
+            exit 1
+          fi
+
+      - name: Verify upstream file markers and ledger
+        run: |
+          if ! git show-ref --verify --quiet refs/remotes/origin/upstream-mirror; then
+            echo "origin/upstream-mirror not found; skipping marker check"
+            exit 0
+          fi
+          upstream_files=$(git ls-tree -r --name-only origin/upstream-mirror)
+          changed=$(git diff --name-only "origin/main...HEAD")
+          failed=0
+          for f in $changed; do
+            if echo "$upstream_files" | grep -qxF "$f"; then
+              case "$f" in
+                manifest.json|package.json|versions.json|tsconfig.json|.eslintrc|LICENSE|README.md|README.zh-CN.md|.github/workflows/obsidian-release.yml)
+                  ;;
+                *)
+                  if ! grep -q "FORK(" "$f" 2>/dev/null; then
+                    echo "Modified upstream file '$f' is missing a FORK(...) marker."
+                    failed=1
+                  fi
+                  ;;
+              esac
+              if ! grep -q "$f" UPSTREAM.md; then
+                echo "Modified upstream file '$f' is not listed in UPSTREAM.md."
+                failed=1
+              fi
+            fi
+          done
+          exit $failed
+
+      - name: Install, build, and lint
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm run lint

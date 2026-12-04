@@ -1,0 +1,40 @@
+name: Upstream Watch
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check upstream commits
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git remote add upstream https://github.com/hunter-ji/obsidian-easy-tracker.git || true
+          git fetch upstream main --no-tags
+          commits=$(git log origin/main..upstream/main --oneline)
+          if [ -z "$commits" ]; then
+            echo "No new upstream commits."
+            exit 0
+          fi
+
+          changed_files=$(git diff --name-only origin/main...upstream/main | head -n 50)
+          body=$(printf "New upstream commits in \`hunter-ji/obsidian-easy-tracker\`:\n\n\`\`\`\n%s\n\`\`\`\n\nChanged files:\n\`\`\`\n%s\n\`\`\`\n\nCross-check against \`UPSTREAM.md\` before merging." "$commits" "$changed_files")
+
+          existing=$(gh issue list --state open --search "Upstream update available in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --body "$body"
+          else
+            gh issue create --title "Upstream update available" --body "$body"
+          fi

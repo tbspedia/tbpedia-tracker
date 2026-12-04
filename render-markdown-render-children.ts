@@ -1,27 +1,42 @@
 import { MarkdownRenderChild, ButtonComponent } from "obsidian";
 import type EasyTrackerPlugin from "./main";
 import CalendarHeatmap, { CalendarHeatmapOptions } from './calendar-heatmap/index.js';
-import { parseEntries } from './utils';
+// FORK(tbspedia): remove legacy parseEntries import; use check-ins by sourcePath
 import { computeDailyOverview, buildDailyOverview } from './daily-overview';
+// END FORK
 
 export class HeatmapRenderChild extends MarkdownRenderChild {
     plugin: EasyTrackerPlugin;
     source: string;
+    // FORK(tbspedia): track sourcePath instead of reading active view
+    sourcePath: string;
+    // END FORK
     heatmap: CalendarHeatmap | null = null;
     container: HTMLElement;
 
-    constructor(plugin: EasyTrackerPlugin, containerEl: HTMLElement, source: string) {
+    // FORK(tbspedia): accept sourcePath
+    constructor(plugin: EasyTrackerPlugin, containerEl: HTMLElement, source: string, sourcePath: string) {
         super(containerEl);
         this.plugin = plugin;
         this.source = source;
+        this.sourcePath = sourcePath;
         this.container = containerEl;
     }
+    // END FORK
 
     onload() {
         this.display();
 
         // only need to update on data refresh
         this.registerEvent(this.plugin.app.workspace.on('easy-tracker:refresh', this.update.bind(this)));
+
+        // FORK(tbspedia): refresh when this note's metadata cache updates
+        this.registerEvent(this.plugin.app.metadataCache.on('changed', (file) => {
+            if (file.path === this.sourcePath) {
+                this.update();
+            }
+        }));
+        // END FORK
 
         // If the week start setting changes, need to re-render
         this.registerEvent(this.plugin.app.workspace.on('easy-tracker-setting:refresh', this.display.bind(this)));
@@ -36,7 +51,9 @@ export class HeatmapRenderChild extends MarkdownRenderChild {
 
     display() {
         this.container.empty();
-        const data = parseEntries(this.plugin.getActiveContent());
+        // FORK(tbspedia): read check-ins by sourcePath
+        const data = this.plugin.getCheckIns(this.sourcePath);
+        // END FORK
         const options = this.parseHeatmapOptions(this.source);
         
         const cardTitle = this.container.createDiv({ cls: 'easy-tracker-card' });
@@ -56,7 +73,9 @@ export class HeatmapRenderChild extends MarkdownRenderChild {
 
     update() {
         if (this.heatmap) {
-            const data = parseEntries(this.plugin.getActiveContent());
+            // FORK(tbspedia): read check-ins by sourcePath
+            const data = this.plugin.getCheckIns(this.sourcePath);
+            // END FORK
             this.heatmap.replaceData(data);
         } else {
             this.display();
@@ -75,42 +94,70 @@ export class HeatmapRenderChild extends MarkdownRenderChild {
 
 export class DailyOverviewRenderChild extends MarkdownRenderChild {
     plugin: EasyTrackerPlugin;
+    // FORK(tbspedia): track sourcePath
+    sourcePath: string;
+    // END FORK
     container: HTMLElement;
 
-    constructor(plugin: EasyTrackerPlugin, containerEl: HTMLElement) {
+    // FORK(tbspedia): accept sourcePath
+    constructor(plugin: EasyTrackerPlugin, containerEl: HTMLElement, sourcePath: string) {
         super(containerEl);
         this.plugin = plugin;
+        this.sourcePath = sourcePath;
         this.container = containerEl;
     }
+    // END FORK
 
     onload() {
         this.display();
         this.registerEvent(this.plugin.app.workspace.on('easy-tracker:refresh', this.display.bind(this)));
+        // FORK(tbspedia): refresh when this note's metadata cache updates
+        this.registerEvent(this.plugin.app.metadataCache.on('changed', (file) => {
+            if (file.path === this.sourcePath) {
+                this.display();
+            }
+        }));
+        // END FORK
     }
 
     display() {
         this.container.empty();
-        const entries = parseEntries(this.plugin.getActiveContent());
+        // FORK(tbspedia): read check-ins by sourcePath and pass plural translator
+        const entries = this.plugin.getCheckIns(this.sourcePath);
         const overview = computeDailyOverview(entries);
-        buildDailyOverview(this.container, overview, this.plugin.translator);
+        buildDailyOverview(this.container, overview, this.plugin.translator, this.plugin.pluralTranslator);
+        // END FORK
     }
 }
 
 export class ButtonsRenderChild extends MarkdownRenderChild {
     plugin: EasyTrackerPlugin;
     source: string;
+    // FORK(tbspedia): track sourcePath
+    sourcePath: string;
+    // END FORK
     container: HTMLElement;
 
-    constructor(plugin: EasyTrackerPlugin, containerEl: HTMLElement, source: string) {
+    // FORK(tbspedia): accept sourcePath
+    constructor(plugin: EasyTrackerPlugin, containerEl: HTMLElement, source: string, sourcePath: string) {
         super(containerEl);
         this.plugin = plugin;
         this.source = source;
+        this.sourcePath = sourcePath;
         this.container = containerEl;
     }
+    // END FORK
 
     onload() {
         this.display();
         this.registerEvent(this.plugin.app.workspace.on('easy-tracker:refresh', this.display.bind(this)));
+        // FORK(tbspedia): refresh when this note's metadata cache updates
+        this.registerEvent(this.plugin.app.metadataCache.on('changed', (file) => {
+            if (file.path === this.sourcePath) {
+                this.display();
+            }
+        }));
+        // END FORK
     }
 
     display() {
@@ -119,10 +166,18 @@ export class ButtonsRenderChild extends MarkdownRenderChild {
         container.setAttr('id', 'easy-tracker-buttons');
         container.createEl('div', { cls: 'easy-tracker-card-title', text: this.plugin.t('card.buttonsTitle') });
 
-        if (this.plugin.isTodayCheckedIn()) {
+        // FORK(tbspedia): handle missing file or already checked in by sourcePath
+        const noteAvailable = this.plugin.hasNoteFile(this.sourcePath);
+        if (!noteAvailable) {
+            container.createEl('div', { cls: 'easy-tracker-card-message', text: this.plugin.t('notice.noteUnavailable') });
+            return;
+        }
+
+        if (this.plugin.isCheckedInToday(this.sourcePath)) {
             container.createEl('div', { cls: 'easy-tracker-card-message', text: this.plugin.t('card.checkInCongrats') });
             return;
         }
+        // END FORK
 
         const wrap = container.createDiv({ cls: "easy-tracker-button-group" });
         const lines = this.source.split("\n").map(s => s.trim()).filter(Boolean);
@@ -135,7 +190,9 @@ export class ButtonsRenderChild extends MarkdownRenderChild {
             btn.onClick(() => {
                 const n = Number(val);
                 const valueToInsert = Number.isFinite(n) ? n : index + 1; 
-                this.plugin.insertEntry(valueToInsert);
+                // FORK(tbspedia): check in for this sourcePath (works in reading mode)
+                void this.plugin.checkIn(this.sourcePath, valueToInsert);
+                // END FORK
             });
         }
     }
