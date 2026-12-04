@@ -14,9 +14,9 @@
 | `locales.ts` | Added `export` to `en` and `zhCN`. | Reuse upstream `en` and `zh-CN` dictionaries while keeping our `locales/` folder separate. | `// FORK(tbspedia)` | Take upstream's new keys/edits in `en` and `zhCN`, then add any new keys to all dictionaries in `locales/`. |
 | `calendar-heatmap/index.js` | Replaced mouse-only `attachTooltip` with pointer-event tooltip (touch tap, viewport clamping, `textContent`, `ownerDocument`), and set `aria-label` on day squares. | Mobile touch support, accessibility, pop-out window safety. | `// FORK(tbspedia)` | Keep our `attachTooltip` and `aria-label`; take upstream rendering/color fixes. |
 | `styles.css` | Added `max-width` / `white-space` rule for `.easy-tracker-heatmap-tooltip`. | Prevent tooltip overflow on narrow mobile screens. | `/* FORK(tbspedia) */` | Keep block at end of file. |
-| `manifest.json` | Set `id` to `tbpedia-tracker`, `name` to `Tbpedia Tracker`, `version` to `1.1.0`. | Distinct fork plugin identity and version. | Ledgered here | Always keep our `id`, `name`, `version`, `isDesktopOnly: false`. |
-| `package.json` | Set `name` to `tbpedia-tracker`, `version` to `1.1.0`, updated `lint` script for ESLint 9. | Fork identity and working lint script. | Ledgered here | Take upstream dependency updates; keep our `name` and `version`. |
-| `versions.json` | Added `"1.1.0": "1.8.0"`. | Map fork version to minimum Obsidian version. | Ledgered here | Keep our version entries. |
+| `manifest.json` | Set `id` to `tbpedia-tracker`, `name` to `Tbpedia Tracker`, `version` to `1.0.0`. | Distinct fork plugin identity and version. | Ledgered here | Always keep our `id`, `name`, `version`, `isDesktopOnly: false`. |
+| `package.json` | Set `name` to `tbpedia-tracker`, `version` to `1.0.0`, updated `lint` script for ESLint 9. | Fork identity and working lint script. | Ledgered here | Take upstream dependency updates; keep our `name` and `version`. |
+| `versions.json` | Mapped `"1.0.0": "1.8.0"`. | Map fork version to minimum Obsidian version. | Ledgered here | Keep our version entries. |
 | `tsconfig.json` | Added `"ES2018.Intl"` to `lib`. | Type `Intl.PluralRules` for pluralization. | Ledgered here | Keep `"ES2018.Intl"`. |
 | `.eslintrc` | Added `no-restricted-imports` for Node built-ins and `electron`. | Prevent desktop-only imports from breaking mobile. | Ledgered here | Keep `no-restricted-imports`. |
 | `LICENSE` | Added fork copyright line below Hunter Ji's copyright. | License attribution. | Ledgered here | Always keep Hunter Ji's copyright line. |
