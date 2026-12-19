@@ -275,7 +275,7 @@
     function createLabels(options, languageConfig, locale) {
         if (typeof document === 'undefined') return null;
         const labels = document.createElement('div');
-        labels.className = 'easy-tracker-heatmap-labels';
+        labels.className = 'tbpedia-tracker-heatmap-labels';
         const customWeekdays = Array.isArray(languageConfig.weekdays) && languageConfig.weekdays.length === 7 ? languageConfig.weekdays : null;
         const formatter = customWeekdays ? null : new Intl.DateTimeFormat(locale, { weekday: 'short' });
         for (let i = 0; i < 7; i += 1) {
@@ -290,19 +290,19 @@
 
     /**
      * Creates the legend element showing the color scale.
-     * Uses CSS class easy-tracker-heatmap-swatch and data-level attributes to allow CSS styling.
+     * Uses CSS class tbpedia-tracker-heatmap-swatch and data-level attributes to allow CSS styling.
      */
     function createLegend(colors, legendTexts) {
         if (typeof document === 'undefined') return null;
         const scale = Array.isArray(colors) && colors.length ? colors : DEFAULT_COLORS;
         const legend = document.createElement('div');
-        legend.className = 'easy-tracker-heatmap-legend';
+        legend.className = 'tbpedia-tracker-heatmap-legend';
         const captionLow = document.createElement('span');
         captionLow.textContent = legendTexts.less;
         legend.appendChild(captionLow);
         scale.forEach((color, index) => {
             const swatch = document.createElement('span');
-            swatch.className = 'easy-tracker-heatmap-swatch';
+            swatch.className = 'tbpedia-tracker-heatmap-swatch';
             swatch.dataset.level = String(index);
             legend.appendChild(swatch);
         });
@@ -319,7 +319,7 @@
         const win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
 
         let tooltip = doc.createElement('div');
-        tooltip.className = 'easy-tracker-heatmap-tooltip';
+        tooltip.className = 'tbpedia-tracker-heatmap-tooltip';
         tooltip.style.display = 'none';
         doc.body.appendChild(tooltip);
 
@@ -375,7 +375,7 @@
 
         const handlePointerMove = (event) => {
             if (event.pointerType === 'touch') return;
-            const target = event.target && event.target.closest ? event.target.closest('.easy-tracker-heatmap-day') : null;
+            const target = event.target && event.target.closest ? event.target.closest('.tbpedia-tracker-heatmap-day') : null;
             if (!target || !root.contains(target)) {
                 hideTooltip();
                 return;
@@ -390,7 +390,7 @@
 
         const handlePointerDown = (event) => {
             if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
-            const target = event.target && event.target.closest ? event.target.closest('.easy-tracker-heatmap-day') : null;
+            const target = event.target && event.target.closest ? event.target.closest('.tbpedia-tracker-heatmap-day') : null;
             if (!target || !root.contains(target)) {
                 hideTooltip();
                 return;
@@ -481,16 +481,16 @@
             const maxValue = this.options.maxValue != null ? this.options.maxValue : values.reduce((acc, value) => Math.max(acc, value), 0);
 
             const root = document.createElement('div');
-            root.className = 'easy-tracker-heatmap-root';
+            root.className = 'tbpedia-tracker-heatmap-root';
 
             // Inject custom colors as CSS variables to override defaults in styles.css
             if (Array.isArray(this.options.colorScale)) {
                 this.options.colorScale.forEach((color, index) => {
-                    root.style.setProperty(`--easy-tracker-heatmap-color-level-${index}`, color);
+                    root.style.setProperty(`--tbpedia-tracker-heatmap-color-level-${index}`, color);
                 });
             }
-            root.style.setProperty('--easy-tracker-heatmap-size', `${this.options.squareSize}px`);
-            root.style.setProperty('--easy-tracker-heatmap-gap', `${this.options.squareGap}px`);
+            root.style.setProperty('--tbpedia-tracker-heatmap-size', `${this.options.squareSize}px`);
+            root.style.setProperty('--tbpedia-tracker-heatmap-gap', `${this.options.squareGap}px`);
 
             const gridWrapper = document.createElement('div');
             gridWrapper.style.display = 'flex';
@@ -501,7 +501,7 @@
             }
 
             const grid = document.createElement('div');
-            grid.className = 'easy-tracker-heatmap-grid';
+            grid.className = 'tbpedia-tracker-heatmap-grid';
 
             // Track week columns for grouping.
             let currentWeek = [];
@@ -533,7 +533,7 @@
                 const weekdayIndex = (dayDate.getDay() - weekStart + 7) % 7;
 
                 const dayNode = document.createElement('div');
-                dayNode.className = 'easy-tracker-heatmap-day';
+                dayNode.className = 'tbpedia-tracker-heatmap-day';
                 dayNode.dataset.level = String(level);
                 dayNode.dataset.value = String(value);
                 dayNode.dataset.date = key;
@@ -578,7 +578,7 @@
                     return languageConfig.tooltip ? languageConfig.tooltip(value, dateLabel) : LANGUAGE_CONFIG.en.tooltip(value, dateLabel);
                 };
                 // FORK(tbspedia): set aria-label on each day square for accessibility
-                const dayNodes = root.querySelectorAll('.easy-tracker-heatmap-day');
+                const dayNodes = root.querySelectorAll('.tbpedia-tracker-heatmap-day');
                 dayNodes.forEach((node) => {
                     node.setAttribute('aria-label', tooltipFormatter(node.dataset));
                 });
@@ -598,7 +598,7 @@
 
     function buildWeekColumn(days) {
         const column = document.createElement('div');
-        column.className = 'easy-tracker-heatmap-week';
+        column.className = 'tbpedia-tracker-heatmap-week';
         days.forEach((day) => {
             column.appendChild(day);
         });

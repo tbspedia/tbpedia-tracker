@@ -1,15 +1,17 @@
+// FORK(tbspedia): rename events to tbpedia-tracker
 import 'obsidian';
 
 declare module 'obsidian' {
 	interface Workspace {
 		on(
-			name: 'easy-tracker:refresh',
+			name: 'tbpedia-tracker:refresh',
 			callback: () => void
 		): EventRef;
 
 		on(
-			name: 'easy-tracker-setting:refresh',
+			name: 'tbpedia-tracker-setting:refresh',
 			callback: () => void
 		): EventRef;
 	}
 }
+// END FORK

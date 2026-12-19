@@ -74,9 +74,9 @@ export const computeDailyOverview = (entries: CheckIn[]): DailyOverview => {
 
 // FORK(tbspedia): support pluralized streakValue via tPlural
 export const buildDailyOverview = (container: HTMLElement, overview: DailyOverview, t: Translator, tPlural?: PluralTranslator): void => {
-	container.addClass('easy-tracker-card');
-    container.setAttr('id', 'easy-tracker-daily-overview');
-    container.createEl('div', { cls: 'easy-tracker-card-title', text: t('overview.title') });
+	container.addClass('tbpedia-tracker-card');
+    container.setAttr('id', 'tbpedia-tracker-daily-overview');
+    container.createEl('div', { cls: 'tbpedia-tracker-card-title', text: t('overview.title') });
 
 	const streakCount = overview.hasEntries ? overview.streak : 0;
 	const streakText = tPlural
@@ -88,7 +88,7 @@ export const buildDailyOverview = (container: HTMLElement, overview: DailyOvervi
             label: t('overview.statusLabel'),
             value: overview.hasToday ? t('overview.statusValue.checkedIn') : t('overview.statusValue.missed'),
             hint: overview.hasToday ? t('overview.statusHint.checkedIn') : t('overview.statusHint.missed'),
-			modifier: overview.hasToday ? 'easy-tracker-daily-overview__value--positive' : 'easy-tracker-daily-overview__value--warning',
+			modifier: overview.hasToday ? 'tbpedia-tracker-daily-overview__value--positive' : 'tbpedia-tracker-daily-overview__value--warning',
 		},
 		{
             label: t('overview.streakLabel'),
@@ -103,16 +103,16 @@ export const buildDailyOverview = (container: HTMLElement, overview: DailyOvervi
 	];
 // END FORK
 
-    const grid = container.createDiv({ cls: 'easy-tracker-daily-overview__grid' });
+    const grid = container.createDiv({ cls: 'tbpedia-tracker-daily-overview__grid' });
 	for (const metric of metrics) {
-		const card = grid.createDiv({ cls: 'easy-tracker-daily-overview__item' });
-		card.createEl('div', { cls: 'easy-tracker-daily-overview__label', text: metric.label });
+		const card = grid.createDiv({ cls: 'tbpedia-tracker-daily-overview__item' });
+		card.createEl('div', { cls: 'tbpedia-tracker-daily-overview__label', text: metric.label });
 
-		const valueEl = card.createEl('div', { cls: 'easy-tracker-daily-overview__value', text: metric.value });
+		const valueEl = card.createEl('div', { cls: 'tbpedia-tracker-daily-overview__value', text: metric.value });
 		if (metric.modifier) valueEl.addClass(metric.modifier);
 
 		if (metric.hint) {
-			card.createEl('div', { cls: 'easy-tracker-daily-overview__hint', text: metric.hint });
+			card.createEl('div', { cls: 'tbpedia-tracker-daily-overview__hint', text: metric.hint });
 		}
 	}
 };
@@ -123,7 +123,7 @@ export const renderDailyOverview = (el: HTMLElement, overview: DailyOverview, t:
 };
 
 export const updateDailyOverview = (el: HTMLElement, overview: DailyOverview, t: Translator): void => {
-    const container = el.querySelector('#easy-tracker-daily-overview');
+    const container = el.querySelector('#tbpedia-tracker-daily-overview');
     if (container instanceof HTMLElement) {
         buildDailyOverview(container, overview, t);
     } else {

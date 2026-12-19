@@ -1,10 +1,10 @@
-# Tbpedia Tracker
+# True Buddha Pedia Tracker
 
 ![Easy Tracker Screenshot](./screenshots/easy-tracker-screenshot.jpeg)
 
 English | [简体中文](./README.zh-CN.md) 
 
-**Tbpedia Tracker is an Obsidian plugin for ultra-simple goal and habit tracking in any note, on desktop and mobile.**
+**True Buddha Pedia Tracker is an Obsidian plugin for ultra-simple goal and habit tracking in any note, on desktop and mobile.**
 
 Track progress toward a single goal directly inside one file—just insert the ready-made tracker modules and log your daily effort with one click in reading mode, live preview, or source mode. No setup, no system building: add all you need with a single command.
 
@@ -19,7 +19,7 @@ Track progress toward a single goal directly inside one file—just insert the r
 
 ## How To Use
 
-1. Install and enable **Tbpedia Tracker** in **Settings → Community plugins**.
+1. Install and enable **True Buddha Pedia Tracker** in **Settings → Community plugins**.
 2. Open any note you want to use for tracking.
 3. Run the command palette and select `Insert check-in component` to add all modules at once.
 4. Click a button each day (in reading mode or editing mode) to record your effort—no extra setup required.
@@ -27,10 +27,10 @@ Track progress toward a single goal directly inside one file—just insert the r
 
 ## Modules
 
-- **Daily overview**: Shows today's status, streak, and last missed day.
-- **Year calendar heatmap**: Visualizes your annual progress.
-- **Check-in buttons**: One-click logging; labels and values are editable.
-- **Goal card**: Displays your motivational message.
+- **Daily overview** (`tbpedia-tracker-daily-overview`): Shows today's status, streak, and last missed day.
+- **Year calendar heatmap** (`tbpedia-tracker-year-calendar-heatmap`): Visualizes your annual progress.
+- **Check-in buttons** (`tbpedia-tracker-buttons`): One-click logging; labels and values are editable.
+- **Goal card** (`tbpedia-tracker-my-goal`): Displays your motivational message.
 
 All data is stored in your note's YAML frontmatter—easy to search, sync, or edit.
 
@@ -55,7 +55,7 @@ tbpedia-tracker-value:
 
 ## Languages
 
-Tbpedia Tracker automatically follows your Obsidian interface language and supports 13 languages:
+True Buddha Pedia Tracker automatically follows your Obsidian interface language and supports 13 languages:
 
 `ja`, `en`, `fr`, `es`, `de`, `nl`, `sv`, `ko`, `zh-TW`, `zh-CN`, `vi`, `id`, `th`
 
@@ -63,7 +63,7 @@ Translations are community-reviewable; corrections and improvements are welcome 
 
 ## Fork
 
-This project is a fork of [hunter-ji/obsidian-easy-tracker](https://github.com/hunter-ji/obsidian-easy-tracker) (MIT License) with frontmatter storage, reading-mode check-in, 13-language localization, and mobile touch support. Code block names (`easy-tracker-*`) remain unchanged for note compatibility. See [UPSTREAM.md](./UPSTREAM.md) for the divergence ledger and sync process.
+This project is a fork of [hunter-ji/obsidian-easy-tracker](https://github.com/hunter-ji/obsidian-easy-tracker) (MIT License) with frontmatter storage, reading-mode check-in, 13-language localization, mobile touch support, and `tbpedia-tracker-*` code block syntax (`easy-tracker-*` is no longer supported). See [UPSTREAM.md](./UPSTREAM.md) for the divergence ledger and sync process.
 
 ## Customization
 
