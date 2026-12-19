@@ -28,7 +28,7 @@ export class HeatmapRenderChild extends MarkdownRenderChild {
         this.display();
 
         // only need to update on data refresh
-        this.registerEvent(this.plugin.app.workspace.on('easy-tracker:refresh', this.update.bind(this)));
+        this.registerEvent(this.plugin.app.workspace.on('tbpedia-tracker:refresh', this.update.bind(this)));
 
         // FORK(tbspedia): refresh when this note's metadata cache updates
         this.registerEvent(this.plugin.app.metadataCache.on('changed', (file) => {
@@ -39,7 +39,7 @@ export class HeatmapRenderChild extends MarkdownRenderChild {
         // END FORK
 
         // If the week start setting changes, need to re-render
-        this.registerEvent(this.plugin.app.workspace.on('easy-tracker-setting:refresh', this.display.bind(this)));
+        this.registerEvent(this.plugin.app.workspace.on('tbpedia-tracker-setting:refresh', this.display.bind(this)));
     }
 
     onunload() {
@@ -56,9 +56,9 @@ export class HeatmapRenderChild extends MarkdownRenderChild {
         // END FORK
         const options = this.parseHeatmapOptions(this.source);
         
-        const cardTitle = this.container.createDiv({ cls: 'easy-tracker-card' });
-        cardTitle.createEl('div', { cls: 'easy-tracker-card-title', text: this.plugin.t('card.activityHistoryTitle') });
-        const heatmapElement = cardTitle.createDiv({ cls: 'easy-tracker-year-calendar-heatmap' });
+        const cardTitle = this.container.createDiv({ cls: 'tbpedia-tracker-card' });
+        cardTitle.createEl('div', { cls: 'tbpedia-tracker-card-title', text: this.plugin.t('card.activityHistoryTitle') });
+        const heatmapElement = cardTitle.createDiv({ cls: 'tbpedia-tracker-year-calendar-heatmap' });
 
         this.onunload()
         this.heatmap = new CalendarHeatmap(heatmapElement, data, {
@@ -110,7 +110,7 @@ export class DailyOverviewRenderChild extends MarkdownRenderChild {
 
     onload() {
         this.display();
-        this.registerEvent(this.plugin.app.workspace.on('easy-tracker:refresh', this.display.bind(this)));
+        this.registerEvent(this.plugin.app.workspace.on('tbpedia-tracker:refresh', this.display.bind(this)));
         // FORK(tbspedia): refresh when this note's metadata cache updates
         this.registerEvent(this.plugin.app.metadataCache.on('changed', (file) => {
             if (file.path === this.sourcePath) {
@@ -150,7 +150,7 @@ export class ButtonsRenderChild extends MarkdownRenderChild {
 
     onload() {
         this.display();
-        this.registerEvent(this.plugin.app.workspace.on('easy-tracker:refresh', this.display.bind(this)));
+        this.registerEvent(this.plugin.app.workspace.on('tbpedia-tracker:refresh', this.display.bind(this)));
         // FORK(tbspedia): refresh when this note's metadata cache updates
         this.registerEvent(this.plugin.app.metadataCache.on('changed', (file) => {
             if (file.path === this.sourcePath) {
@@ -162,24 +162,24 @@ export class ButtonsRenderChild extends MarkdownRenderChild {
 
     display() {
         this.container.empty();
-        const container = this.container.createDiv({ cls: "easy-tracker-card" });
-        container.setAttr('id', 'easy-tracker-buttons');
-        container.createEl('div', { cls: 'easy-tracker-card-title', text: this.plugin.t('card.buttonsTitle') });
+        const container = this.container.createDiv({ cls: "tbpedia-tracker-card" });
+        container.setAttr('id', 'tbpedia-tracker-buttons');
+        container.createEl('div', { cls: 'tbpedia-tracker-card-title', text: this.plugin.t('card.buttonsTitle') });
 
         // FORK(tbspedia): handle missing file or already checked in by sourcePath
         const noteAvailable = this.plugin.hasNoteFile(this.sourcePath);
         if (!noteAvailable) {
-            container.createEl('div', { cls: 'easy-tracker-card-message', text: this.plugin.t('notice.noteUnavailable') });
+            container.createEl('div', { cls: 'tbpedia-tracker-card-message', text: this.plugin.t('notice.noteUnavailable') });
             return;
         }
 
         if (this.plugin.isCheckedInToday(this.sourcePath)) {
-            container.createEl('div', { cls: 'easy-tracker-card-message', text: this.plugin.t('card.checkInCongrats') });
+            container.createEl('div', { cls: 'tbpedia-tracker-card-message', text: this.plugin.t('card.checkInCongrats') });
             return;
         }
         // END FORK
 
-        const wrap = container.createDiv({ cls: "easy-tracker-button-group" });
+        const wrap = container.createDiv({ cls: "tbpedia-tracker-button-group" });
         const lines = this.source.split("\n").map(s => s.trim()).filter(Boolean);
 
         for (const [index, line] of lines.entries()) {

@@ -1,10 +1,10 @@
 {
 	"id": "tbpedia-tracker",
-	"name": "Tbpedia Tracker",
-	"version": "1.0.0",
+	"name": "True Buddha Pedia Tracker",
+	"version": "1.1.0",
 	"minAppVersion": "1.8.0",
-	"description": "Instantly track goals and habits. Simple, beautiful, and configuration-free.",
-	"author": "Hunter Ji",
-	"authorUrl": "https://hunterji.com",
+	"description": "Track the reading's goals and habits.",
+	"author": "真佛百科",
+	"authorUrl": "https://github.com/tbspedia/tbpedia-tracker",
 	"isDesktopOnly": false
 }

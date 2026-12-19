@@ -1,10 +1,10 @@
-# Tbpedia Tracker
+# True Buddha Pedia Tracker
 
 ![Easy Tracker截图](./screenshots/easy-tracker-screenshot-zh-cn.jpeg)
 
 [English](./README.md) | 简体中文
 
-**Tbpedia Tracker 是一个 Obsidian 插件，让你在单个笔记中极简追踪目标或习惯，支持桌面端与移动端，在阅读模式与编辑模式下均可一键打卡。**
+**True Buddha Pedia Tracker 是一个 Obsidian 插件，让你在单个笔记中极简追踪目标或习惯，支持桌面端与移动端，在阅读模式与编辑模式下均可一键打卡。**
 
 只需插入预设模块，即可在任意笔记中开始记录进展。无需搭建体系，所有功能一条命令即可集成，支持自由增删模块。
 
@@ -19,7 +19,7 @@
 
 ## 使用方法
 
-1. 在 **设置 → 社区插件** 启用 **Tbpedia Tracker**。
+1. 在 **设置 → 社区插件** 启用 **True Buddha Pedia Tracker**。
 2. 打开你想追踪目标的笔记。
 3. 通过命令面板选择 `插入打卡组件`，一键插入所有模块。
 4. 每天在阅读模式或编辑模式下点击按钮完成打卡，无需额外设置。
@@ -27,10 +27,10 @@
 
 ## 主要模块
 
-- **每日概览**：显示今日状态、连续天数、最近缺席。
-- **年度热力图**：可视化全年进展。
-- **打卡按钮组**：一键记录，标签和数值可编辑。
-- **目标卡片**：展示你的激励语。
+- **每日概览**（`tbpedia-tracker-daily-overview`）：显示今日状态、连续天数、最近缺席。
+- **年度热力图**（`tbpedia-tracker-year-calendar-heatmap`）：可视化全年进展。
+- **打卡按钮组**（`tbpedia-tracker-buttons`）：一键记录，标签和数值可编辑。
+- **目标卡片**（`tbpedia-tracker-my-goal`）：展示你的激励语。
 
 所有数据均保存在笔记的 YAML Frontmatter 中，便于搜索、同步和编辑。
 
@@ -55,7 +55,7 @@ tbpedia-tracker-value:
 
 ## 支持语言
 
-Tbpedia Tracker 自动跟随 Obsidian 界面语言，支持以下 13 种语言：
+True Buddha Pedia Tracker 自动跟随 Obsidian 界面语言，支持以下 13 种语言：
 
 `ja`、`en`、`fr`、`es`、`de`、`nl`、`sv`、`ko`、`zh-TW`、`zh-CN`、`vi`、`id`、`th`
 
@@ -63,12 +63,12 @@ Tbpedia Tracker 自动跟随 Obsidian 界面语言，支持以下 13 种语言�
 
 ## 分支说明
 
-本项目基于 [hunter-ji/obsidian-easy-tracker](https://github.com/hunter-ji/obsidian-easy-tracker)（MIT 协议）进行分支增强，新增了 Frontmatter 存储、阅读模式打卡、13 种语言本地化与移动端触控支持。代码块名称（`easy-tracker-*`）保持不变以兼容现有笔记。差异清单与上游同步流程请参阅 [UPSTREAM.md](./UPSTREAM.md)。
+本项目基于 [hunter-ji/obsidian-easy-tracker](https://github.com/hunter-ji/obsidian-easy-tracker)（MIT 协议）进行分支增强，新增了 Frontmatter 存储、阅读模式打卡、13 种语言本地化、移动端触控支持，并将代码块语法统一为 `tbpedia-tracker-*`（不再兼容 `easy-tracker-*`）。差异清单与上游同步流程请参阅 [UPSTREAM.md](./UPSTREAM.md)。
 
 ## 个性化
 
 - 编辑按钮块内容即可自定义标签和数值。
 - 模块可自由移动、增删。
-- 在 **设置 → Tbpedia Tracker** 中切换周起始日。
+- 在 **设置 → True Buddha Pedia Tracker** 中切换周起始日。
 
 无需复杂设置，插入即用，轻松追踪你的目标。

@@ -44,11 +44,11 @@ export default class EasyTrackerPlugin extends Plugin {
 	}
 
     public triggerRefresh(): void {
-        this.app.workspace.trigger('easy-tracker:refresh');
+        this.app.workspace.trigger('tbpedia-tracker:refresh');
     }
 
 	public triggerSettingsRefresh(): void {
-		this.app.workspace.trigger('easy-tracker-setting:refresh');
+		this.app.workspace.trigger('tbpedia-tracker-setting:refresh');
 	}
 
 	// FORK(tbspedia): resolve check-ins by sourcePath instead of active view editor
@@ -110,15 +110,15 @@ export default class EasyTrackerPlugin extends Plugin {
 		await this.loadSettings();
 		this.refreshLocale();
 
-		this.registerMarkdownCodeBlockProcessor('easy-tracker-my-goal', (source, el, _ctx) => {
-			const container = el.createDiv({ cls: "easy-tracker-card" });
-			container.setAttr('id', 'easy-tracker-my-goal');
-			container.createEl('div', { cls: 'easy-tracker-card-title', text: this.t('card.goalTitle') });
-			container.createEl('div', { cls: 'easy-tracker-my-goal', text: source.trim() || this.t('card.goalPlaceholder') });
+		this.registerMarkdownCodeBlockProcessor('tbpedia-tracker-my-goal', (source, el, _ctx) => {
+			const container = el.createDiv({ cls: "tbpedia-tracker-card" });
+			container.setAttr('id', 'tbpedia-tracker-my-goal');
+			container.createEl('div', { cls: 'tbpedia-tracker-card-title', text: this.t('card.goalTitle') });
+			container.createEl('div', { cls: 'tbpedia-tracker-my-goal', text: source.trim() || this.t('card.goalPlaceholder') });
 		});
 
 		// Render a yearly calendar heatmap from entries in the current note
-		this.registerMarkdownCodeBlockProcessor('easy-tracker-year-calendar-heatmap', (source, el, ctx) => {
+		this.registerMarkdownCodeBlockProcessor('tbpedia-tracker-year-calendar-heatmap', (source, el, ctx) => {
 			// FORK(tbspedia): pass ctx.sourcePath
 			ctx.addChild(new HeatmapRenderChild(this, el, source, ctx.sourcePath));
 			// END FORK
@@ -131,13 +131,13 @@ export default class EasyTrackerPlugin extends Plugin {
 		//  Enough | 2
 		//  More   | 3
 		// ```
-		this.registerMarkdownCodeBlockProcessor("easy-tracker-buttons", (source, el, ctx) => {
+		this.registerMarkdownCodeBlockProcessor("tbpedia-tracker-buttons", (source, el, ctx) => {
 			// FORK(tbspedia): pass ctx.sourcePath
 			ctx.addChild(new ButtonsRenderChild(this, el, source, ctx.sourcePath));
 			// END FORK
 		});
 
-		this.registerMarkdownCodeBlockProcessor("easy-tracker-daily-overview", (_source, el, ctx) => {
+		this.registerMarkdownCodeBlockProcessor("tbpedia-tracker-daily-overview", (_source, el, ctx) => {
 			// FORK(tbspedia): pass ctx.sourcePath
 			ctx.addChild(new DailyOverviewRenderChild(this, el, ctx.sourcePath));
 			// END FORK
@@ -149,7 +149,7 @@ export default class EasyTrackerPlugin extends Plugin {
 			name: this.t('command.insertCalendarHeatmap'),
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
 				editor.replaceSelection([
-					'```easy-tracker-year-calendar-heatmap',
+					'```tbpedia-tracker-year-calendar-heatmap',
 					'```',
 					'',
 				].join('\n'));
@@ -163,14 +163,14 @@ export default class EasyTrackerPlugin extends Plugin {
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
 				editor.replaceSelection([
 					'',
-					'```easy-tracker-daily-overview', '```',
-					'```easy-tracker-year-calendar-heatmap', '```',
-					'```easy-tracker-buttons',
+					'```tbpedia-tracker-daily-overview', '```',
+					'```tbpedia-tracker-year-calendar-heatmap', '```',
+					'```tbpedia-tracker-buttons',
 					`  ${this.t('snippet.justABit')} | 1`,
 					`  ${this.t('snippet.gotItDone')} | 2`,
 					`  ${this.t('snippet.didExtra')} | 3`,
 					'```',
-					'```easy-tracker-my-goal', this.t('card.goalPlaceholder'), '```',
+					'```tbpedia-tracker-my-goal', this.t('card.goalPlaceholder'), '```',
 					''
 				].join('\n'));
 			},
@@ -183,12 +183,12 @@ export default class EasyTrackerPlugin extends Plugin {
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
 				editor.replaceSelection([
 					'',
-					'```easy-tracker-daily-overview', '```',
-					'```easy-tracker-year-calendar-heatmap', '```',
-					'```easy-tracker-buttons',
+					'```tbpedia-tracker-daily-overview', '```',
+					'```tbpedia-tracker-year-calendar-heatmap', '```',
+					'```tbpedia-tracker-buttons',
 					`  ${this.t('snippet.checkIn')} | 1`,
 					'```',
-					'```easy-tracker-my-goal', this.t('card.goalPlaceholder'), '```',
+					'```tbpedia-tracker-my-goal', this.t('card.goalPlaceholder'), '```',
 					''
 				].join('\n'));
 			},
@@ -198,7 +198,7 @@ export default class EasyTrackerPlugin extends Plugin {
 			id: 'insert-daily-overview',
 			name: this.t('command.insertDailyOverview'),
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				editor.replaceSelection(['```easy-tracker-daily-overview', '```', ''].join('\n'));
+				editor.replaceSelection(['```tbpedia-tracker-daily-overview', '```', ''].join('\n'));
 			},
 		});
 
@@ -206,7 +206,7 @@ export default class EasyTrackerPlugin extends Plugin {
 			id: 'insert-my-goal',
 			name: this.t('command.insertMyGoal'),
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				editor.replaceSelection(['```easy-tracker-easy-tracker-my-goal', this.t('card.goalPlaceholder'), '```', ''].join('\n'));
+				editor.replaceSelection(['```tbpedia-tracker-my-goal', this.t('card.goalPlaceholder'), '```', ''].join('\n'));
 			},
 		});
 
