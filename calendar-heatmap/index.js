@@ -559,9 +559,6 @@
                 this.trimDisposer();
                 this.trimDisposer = null;
             }
-            if (this.options.view === 'year') {
-                this.trimDisposer = scheduleTrimToFit(this.container, grid);
-            }
             // END FORK
 
             if (this.options.legend) {
@@ -574,6 +571,12 @@
 
             this.container.innerHTML = '';
             this.container.appendChild(root);
+
+            // FORK(tbspedia): measure and observe after mounting root into DOM
+            if (this.options.view === 'year') {
+                this.trimDisposer = scheduleTrimToFit(this.container, grid, labels, this.options);
+            }
+            // END FORK
 
             if (this.tooltipDisposer) {
                 this.tooltipDisposer();
@@ -620,31 +623,100 @@
         return column;
     }
 
-    // FORK(tbspedia): support folded callouts/containers via ResizeObserver
-    function scheduleTrimToFit(container, grid) {
-        if (typeof window === 'undefined') return null;
+    // FORK(tbspedia): support folded callouts/containers via non-destructive rAF-debounced ResizeObserver
+    function scheduleTrimToFit(container, grid, labels, options = {}) {
+        const doc = (container && container.ownerDocument) || (typeof document !== 'undefined' ? document : null);
+        const win = (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+        if (!win) return null;
+
+        const allColumns = Array.from(grid.children);
+        if (allColumns.length === 0) return null;
+
+        let disposed = false;
+        let rafId = null;
+        let observer = null;
+        let lastHideCount = -1;
+
         const executeTrim = () => {
             const availableWidth = container.clientWidth || container.getBoundingClientRect().width || 0;
             if (!availableWidth) return;
-            while (grid.scrollWidth > availableWidth - 40 && grid.children.length > 1) {
-                const firstColumn = grid.firstElementChild;
-                if (!firstColumn) break;
-                grid.removeChild(firstColumn);
+
+            const lastColumn = allColumns[allColumns.length - 1];
+            if (lastColumn.style.display === 'none') {
+                lastColumn.style.display = '';
+            }
+            const colWidth = lastColumn.getBoundingClientRect().width;
+            if (!colWidth) return;
+
+            const computedGridStyle = typeof win.getComputedStyle === 'function' ? win.getComputedStyle(grid) : null;
+            const parsedGap = computedGridStyle ? parseFloat(computedGridStyle.columnGap) : NaN;
+            const gap = Number.isFinite(parsedGap)
+                ? parsedGap
+                : (typeof options.squareGap === 'number' && Number.isFinite(options.squareGap) ? options.squareGap : 2);
+
+            let reservedWidth = 40;
+            if (labels) {
+                const labelsWidth = labels.getBoundingClientRect().width;
+                if (labelsWidth > 0) {
+                    const computedLabelsStyle = typeof win.getComputedStyle === 'function' ? win.getComputedStyle(labels) : null;
+                    const marginRight = computedLabelsStyle ? (parseFloat(computedLabelsStyle.marginRight) || 0) : 0;
+                    reservedWidth = Math.ceil(labelsWidth + marginRight);
+                }
+            }
+
+            const step = colWidth + gap;
+            if (step <= 0) return;
+
+            const gridBudget = availableWidth - reservedWidth;
+            const maxVisible = gridBudget <= colWidth
+                ? 1
+                : Math.min(allColumns.length, Math.floor((gridBudget + gap) / step));
+            const hideCount = Math.max(0, allColumns.length - maxVisible);
+
+            if (hideCount === lastHideCount) return;
+            lastHideCount = hideCount;
+
+            for (let i = 0; i < allColumns.length; i += 1) {
+                allColumns[i].style.display = i < hideCount ? 'none' : '';
             }
         };
-        if (typeof window.requestAnimationFrame === 'function') {
-            window.requestAnimationFrame(executeTrim);
-        } else {
-            executeTrim();
-        }
-        if (typeof window.ResizeObserver === 'function') {
-            const observer = new window.ResizeObserver(() => {
+
+        const scheduleTrim = () => {
+            if (disposed) return;
+            if (typeof win.requestAnimationFrame === 'function') {
+                if (rafId !== null && typeof win.cancelAnimationFrame === 'function') {
+                    win.cancelAnimationFrame(rafId);
+                }
+                rafId = win.requestAnimationFrame(() => {
+                    rafId = null;
+                    if (!disposed) executeTrim();
+                });
+            } else {
                 executeTrim();
+            }
+        };
+
+        executeTrim();
+        scheduleTrim();
+
+        if (typeof win.ResizeObserver === 'function') {
+            observer = new win.ResizeObserver(() => {
+                scheduleTrim();
             });
             observer.observe(container);
-            return () => observer.disconnect();
         }
-        return null;
+
+        return () => {
+            disposed = true;
+            if (rafId !== null && typeof win.cancelAnimationFrame === 'function') {
+                win.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+            if (observer) {
+                observer.disconnect();
+                observer = null;
+            }
+        };
     }
     // END FORK
 

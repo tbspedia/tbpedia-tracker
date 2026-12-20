@@ -258,4 +258,18 @@
     max-width: 100%;
     overflow-x: auto;
 }
+.callout .tbpedia-tracker-year-calendar-heatmap {
+    width: 100%;
+    min-width: 0;
+}
+.tbpedia-tracker-heatmap-labels {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.tbpedia-tracker-heatmap-grid {
+    flex-shrink: 0;
+}
+.tbpedia-tracker-heatmap-week {
+    grid-template-rows: repeat(7, var(--tbpedia-tracker-heatmap-size));
+}
 /* END FORK */

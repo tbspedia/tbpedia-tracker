@@ -143,21 +143,58 @@ export default class EasyTrackerPlugin extends Plugin {
 			// END FORK
 		});
 
-		// FORK(tbspedia): preserve callout/blockquote prefix when inserting blocks
+		// FORK(tbspedia): preserve and normalize callout/blockquote prefix when inserting blocks
 		const insertLinesInContext = (editor: Editor, lines: string[]): void => {
-			const cursor = editor.getCursor('from');
-			const currentLine = editor.getLine(cursor.line) || '';
-			const match = currentLine.match(/^((?:>\s*)+)/);
-			const prefix = match ? match[1] : '';
-			if (!prefix) {
+			const from = editor.getCursor('from');
+			const to = editor.getCursor('to');
+			const currentLine = editor.getLine(from.line) || '';
+			const match = currentLine.match(/^\s*((?:>\s*)+)/);
+			if (!match) {
 				editor.replaceSelection(lines.join('\n'));
 				return;
 			}
-			const formatted = lines.map((line, index) => {
-				if (index === 0 && cursor.ch > 0) return line;
-				return line === '' ? prefix.trimEnd() : `${prefix}${line}`;
-			});
-			editor.replaceSelection(formatted.join('\n'));
+			const depth = (match[1].match(/>/g) || []).length;
+			const prefix = '> '.repeat(depth);
+			const blankPrefix = prefix.trimEnd();
+			const formatLine = (line: string): string => (line === '' ? blankPrefix : `${prefix}${line}`);
+			const isEmptySelection = from.line === to.line && from.ch === to.ch;
+			const beforeCursor = currentLine.slice(0, from.ch);
+			const afterCursor = from.line === to.line ? currentLine.slice(to.ch) : '';
+			const contentBeforeCursor = beforeCursor.replace(/^\s*(?:>\s*)+/, '');
+			const lineContent = currentLine.replace(/^\s*(?:>\s*)+/, '');
+
+			if (isEmptySelection && lineContent.trim() === '') {
+				editor.replaceRange(
+					lines.map(formatLine).join('\n'),
+					{ line: from.line, ch: 0 },
+					{ line: from.line, ch: currentLine.length }
+				);
+				return;
+			}
+
+			if (contentBeforeCursor.length === 0) {
+				if (from.ch === 0) {
+					if (isEmptySelection) {
+						editor.replaceRange(`${lines.map(formatLine).join('\n')}\n`, from, from);
+					} else {
+						const suffix = from.line === to.line && afterCursor.trim() !== '' ? `\n${prefix}` : '';
+						editor.replaceSelection(`${lines.map(formatLine).join('\n')}${suffix}`);
+					}
+				} else {
+					const replaceEnd = isEmptySelection ? Math.max(from.ch, match[0].length) : to.ch;
+					const trailing = from.line === to.line && currentLine.slice(replaceEnd).trim() !== '' ? `\n${prefix}` : '';
+					editor.replaceRange(
+						`${lines.map(formatLine).join('\n')}${trailing}`,
+						{ line: from.line, ch: 0 },
+						{ line: to.line, ch: replaceEnd }
+					);
+				}
+				return;
+			}
+
+			const bodyLines = lines[0] === '' ? lines.slice(1) : lines;
+			const trailing = from.line === to.line && afterCursor.trim() !== '' ? `\n${prefix}` : '';
+			editor.replaceSelection(`\n${bodyLines.map(formatLine).join('\n')}${trailing}`);
 		};
 		// END FORK
 
