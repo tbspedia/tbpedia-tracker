@@ -15,7 +15,7 @@ Track progress toward a single goal directly inside one file—just insert the r
 - Review streaks, gaps, and annual progress in a glance.
 - Customize modules: add, remove, or rearrange blocks as you like.
 - Works on desktop (Windows, macOS, Linux) and mobile (iOS, Android), with touch tooltips on the heatmap.
-- Automatically follows your Obsidian language across 13 languages, and lets you choose the week start day.
+- Automatically follows your Obsidian language across 14 languages (or lets you pick one in settings), and lets you choose the week start day.
 
 ## How To Use
 
@@ -55,20 +55,22 @@ tbpedia-tracker-value:
 
 ## Languages
 
-True Buddha Pedia Tracker automatically follows your Obsidian interface language and supports 13 languages:
+True Buddha Pedia Tracker supports 14 languages:
 
-`ja`, `en`, `fr`, `es`, `de`, `nl`, `sv`, `ko`, `zh-TW`, `zh-CN`, `vi`, `id`, `th`
+`ja`, `en`, `fr`, `es`, `de`, `nl`, `sv`, `ko`, `zh-TW`, `zh-CN`, `vi`, `id`, `th`, `bo`
+
+In **Settings → True Buddha Pedia Tracker → Interface language**, choose **Follow Obsidian language** (default) or select any supported language explicitly. Languages outside this list fall back to English (`en`).
 
 Translations are community-reviewable; corrections and improvements are welcome via pull request.
 
 ## Fork
 
-This project is a fork of [hunter-ji/obsidian-easy-tracker](https://github.com/hunter-ji/obsidian-easy-tracker) (MIT License) with frontmatter storage, reading-mode check-in, 13-language localization, mobile touch support, and `tbpedia-tracker-*` code block syntax (`easy-tracker-*` is no longer supported). See [UPSTREAM.md](./UPSTREAM.md) for the divergence ledger and sync process.
+This project is a fork of [hunter-ji/obsidian-easy-tracker](https://github.com/hunter-ji/obsidian-easy-tracker) (MIT License) with frontmatter storage, reading-mode check-in, 14-language localization, mobile touch support, and `tbpedia-tracker-*` code block syntax (`easy-tracker-*` is no longer supported). See [UPSTREAM.md](./UPSTREAM.md) for the divergence ledger and sync process.
 
 ## Customization
 
 - Edit button labels/values by changing the text inside the block.
 - Move or remove modules as you wish.
-- Adjust week start in **Settings → Easy Tracker**.
+- Choose **Interface language** and **Week start** in **Settings → True Buddha Pedia Tracker**.
 
 No complex setup—just insert, click, and track.

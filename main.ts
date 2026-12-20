@@ -5,24 +5,36 @@ import { addCheckIn, hasCheckInOn, readCheckIns } from './check-in-store';
 import {
 	createPluralTranslator,
 	createTranslator,
+	isLanguageSetting,
 	LocaleCode,
 	LocaleKey,
 	PluralTranslator,
-	resolveLocale,
+	resolveEffectiveLocale,
 	Translator,
 } from './locales/index';
 import { registerHeatmapLanguages } from './locales/heatmap-languages';
 // END FORK
-import { HeatmapRenderChild, ButtonsRenderChild, DailyOverviewRenderChild } from './render-markdown-render-children';
+import { HeatmapRenderChild, ButtonsRenderChild, DailyOverviewRenderChild, MyGoalRenderChild } from './render-markdown-render-children';
 import { EasyTrackerPluginSettings, DEFAULT_SETTINGS, EasyTrackerSettingTab } from './setting-tab';
 
 export default class EasyTrackerPlugin extends Plugin {
+	// FORK(tbspedia): stable command IDs for live localization refresh
+	private static readonly COMMAND_IDS = [
+		'insert-calendar-heatmap',
+		'insert-check-in-component',
+		'insert-single-check-in-component',
+		'insert-daily-overview',
+		'insert-my-goal',
+	] as const;
+	// END FORK
+
 	settings: EasyTrackerPluginSettings;
 	public locale: LocaleCode = 'en';
 	public translator: Translator = createTranslator('en');
-	// FORK(tbspedia): plural translator and per-file check-in throttle
+	// FORK(tbspedia): plural translator, per-file check-in throttle, and command registration state
 	public pluralTranslator: PluralTranslator = createPluralTranslator('en');
 	private lastCheckInTimes: Map<string, number> = new Map();
+	private commandsRegistered = false;
 	// END FORK
 
 	public t(key: LocaleKey, vars?: Record<string, string | number>): string {
@@ -30,15 +42,20 @@ export default class EasyTrackerPlugin extends Plugin {
 	}
 
 	private getSystemLocale(): string {
-		return getLanguage();
+		// FORK(tbspedia): guard getLanguage on older hosts
+		return typeof getLanguage === 'function' ? getLanguage() : '';
+		// END FORK
 	}
 
 	public refreshLocale(): void {
-		// FORK(tbspedia): resolve all 13 supported locales from Obsidian language
-		const resolved = resolveLocale(this.getSystemLocale());
+		// FORK(tbspedia): resolve all 14 supported locales from setting override or Obsidian language
+		const resolved = resolveEffectiveLocale(this.settings?.language ?? 'system', this.getSystemLocale());
 		this.locale = resolved;
 		this.translator = createTranslator(resolved);
 		this.pluralTranslator = createPluralTranslator(resolved);
+		if (this.commandsRegistered) {
+			this.registerCommands();
+		}
 		// END FORK
 		this.triggerRefresh();
 	}
@@ -110,11 +127,10 @@ export default class EasyTrackerPlugin extends Plugin {
 		await this.loadSettings();
 		this.refreshLocale();
 
-		this.registerMarkdownCodeBlockProcessor('tbpedia-tracker-my-goal', (source, el, _ctx) => {
-			const container = el.createDiv({ cls: "tbpedia-tracker-card" });
-			container.setAttr('id', 'tbpedia-tracker-my-goal');
-			container.createEl('div', { cls: 'tbpedia-tracker-card-title', text: this.t('card.goalTitle') });
-			container.createEl('div', { cls: 'tbpedia-tracker-my-goal', text: source.trim() || this.t('card.goalPlaceholder') });
+		this.registerMarkdownCodeBlockProcessor('tbpedia-tracker-my-goal', (source, el, ctx) => {
+			// FORK(tbspedia): render via MyGoalRenderChild for live locale refresh
+			ctx.addChild(new MyGoalRenderChild(this, el, source));
+			// END FORK
 		});
 
 		// Render a yearly calendar heatmap from entries in the current note
@@ -142,6 +158,25 @@ export default class EasyTrackerPlugin extends Plugin {
 			ctx.addChild(new DailyOverviewRenderChild(this, el, ctx.sourcePath));
 			// END FORK
 		});
+
+		// FORK(tbspedia): register localized commands (re-registered on language change)
+		this.registerCommands();
+		// END FORK
+
+		// Settings tab
+		this.addSettingTab(new EasyTrackerSettingTab(this.app, this));
+	}
+
+	// FORK(tbspedia): register/re-register commands so command palette labels update live
+	private registerCommands(): void {
+		if (this.commandsRegistered) {
+			if (typeof this.removeCommand !== 'function') {
+				return;
+			}
+			for (const id of EasyTrackerPlugin.COMMAND_IDS) {
+				this.removeCommand(id);
+			}
+		}
 
 		// FORK(tbspedia): preserve and normalize callout/blockquote prefix when inserting blocks
 		const insertLinesInContext = (editor: Editor, lines: string[]): void => {
@@ -265,9 +300,9 @@ export default class EasyTrackerPlugin extends Plugin {
 			},
 		});
 
-		// Settings tab
-		this.addSettingTab(new EasyTrackerSettingTab(this.app, this));
+		this.commandsRegistered = true;
 	}
+	// END FORK
 
 	onunload() { }
 
@@ -287,6 +322,14 @@ export default class EasyTrackerPlugin extends Plugin {
 		if (typeof migrated !== 'undefined') {
 			overrides.weekStart = migrated;
 		}
+
+		// FORK(tbspedia): load and validate interface language preference
+		if (isLanguageSetting(data?.language)) {
+			overrides.language = data.language;
+		} else if (data?.language === 'auto') {
+			overrides.language = 'system';
+		}
+		// END FORK
 
 		this.settings = {
 			...DEFAULT_SETTINGS,

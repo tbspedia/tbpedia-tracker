@@ -12,6 +12,9 @@ export class HeatmapRenderChild extends MarkdownRenderChild {
     sourcePath: string;
     // END FORK
     heatmap: CalendarHeatmap | null = null;
+    // FORK(tbspedia): track rendered locale so language changes re-render labels/titles/tooltips
+    renderedLocale: string | null = null;
+    // END FORK
     container: HTMLElement;
 
     // FORK(tbspedia): accept sourcePath
@@ -51,8 +54,9 @@ export class HeatmapRenderChild extends MarkdownRenderChild {
 
     display() {
         this.container.empty();
-        // FORK(tbspedia): read check-ins by sourcePath
+        // FORK(tbspedia): read check-ins by sourcePath and track locale
         const data = this.plugin.getCheckIns(this.sourcePath);
+        this.renderedLocale = this.plugin.locale;
         // END FORK
         const options = this.parseHeatmapOptions(this.source);
         
@@ -72,14 +76,14 @@ export class HeatmapRenderChild extends MarkdownRenderChild {
     }
 
     update() {
-        if (this.heatmap) {
-            // FORK(tbspedia): read check-ins by sourcePath
+        // FORK(tbspedia): re-render fully when locale changes
+        if (this.heatmap && this.renderedLocale === this.plugin.locale) {
             const data = this.plugin.getCheckIns(this.sourcePath);
-            // END FORK
             this.heatmap.replaceData(data);
         } else {
             this.display();
         }
+        // END FORK
     }
 
     private parseHeatmapOptions(source: string): Partial<CalendarHeatmapOptions> {
@@ -197,3 +201,35 @@ export class ButtonsRenderChild extends MarkdownRenderChild {
         }
     }
 }
+
+// FORK(tbspedia): render goal card via MarkdownRenderChild so language changes refresh it live
+export class MyGoalRenderChild extends MarkdownRenderChild {
+    plugin: EasyTrackerPlugin;
+    source: string;
+    container: HTMLElement;
+
+    constructor(plugin: EasyTrackerPlugin, containerEl: HTMLElement, source: string) {
+        super(containerEl);
+        this.plugin = plugin;
+        this.source = source;
+        this.container = containerEl;
+    }
+
+    onload() {
+        this.display();
+        this.registerEvent(this.plugin.app.workspace.on('tbpedia-tracker:refresh', this.display.bind(this)));
+        this.registerEvent(this.plugin.app.workspace.on('tbpedia-tracker-setting:refresh', this.display.bind(this)));
+    }
+
+    display() {
+        this.container.empty();
+        const container = this.container.createDiv({ cls: 'tbpedia-tracker-card' });
+        container.setAttr('id', 'tbpedia-tracker-my-goal');
+        container.createEl('div', { cls: 'tbpedia-tracker-card-title', text: this.plugin.t('card.goalTitle') });
+        container.createEl('div', {
+            cls: 'tbpedia-tracker-my-goal',
+            text: this.source.trim() || this.plugin.t('card.goalPlaceholder'),
+        });
+    }
+}
+// END FORK

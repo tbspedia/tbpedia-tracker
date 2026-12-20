@@ -14,6 +14,9 @@ export const en = {
 	...baseEn,
 	'notice.checkInFailed': 'Could not save check-in. Please check the note frontmatter.',
 	'notice.noteUnavailable': 'Check-in is only available inside a note file.',
+	'setting.languageName': 'Interface language',
+	'setting.languageDescription': 'Choose the language used by the plugin interface',
+	'setting.language.system': 'Follow Obsidian language',
 	'overview.streakValue.one': '{{count}} day',
 	'overview.streakValue.other': '{{count}} days',
 } as const;

@@ -11,6 +11,7 @@ import { zhCN } from './zh-CN';
 import { vi } from './vi';
 import { id } from './id';
 import { th } from './th';
+import { bo } from './bo';
 
 export type LocaleCode =
 	| 'ja'
@@ -25,7 +26,44 @@ export type LocaleCode =
 	| 'zh-CN'
 	| 'vi'
 	| 'id'
-	| 'th';
+	| 'th'
+	| 'bo';
+
+export type LanguageSetting = 'system' | LocaleCode;
+
+export const SUPPORTED_LOCALES: readonly LocaleCode[] = [
+	'ja',
+	'en',
+	'fr',
+	'es',
+	'de',
+	'nl',
+	'sv',
+	'ko',
+	'zh-TW',
+	'zh-CN',
+	'vi',
+	'id',
+	'th',
+	'bo',
+] as const;
+
+export const LANGUAGE_LABELS: Record<LocaleCode, string> = {
+	ja: '日本語',
+	en: 'English',
+	fr: 'Français',
+	es: 'Español',
+	de: 'Deutsch',
+	nl: 'Nederlands',
+	sv: 'Svenska',
+	ko: '한국어',
+	'zh-TW': '繁體中文',
+	'zh-CN': '简体中文',
+	vi: 'Tiếng Việt',
+	id: 'Bahasa Indonesia',
+	th: 'ไทย',
+	bo: 'བོད་སྐད',
+};
 
 export type { LocaleKey };
 
@@ -43,6 +81,7 @@ const DICTIONARIES: Record<LocaleCode, Record<LocaleKey, string>> = {
 	vi,
 	id,
 	th,
+	bo,
 };
 
 const FALLBACK_LOCALE: LocaleCode = 'en';
@@ -60,10 +99,19 @@ const SUPPORTED_BASE_LOCALES: ReadonlySet<string> = new Set<string>([
 	'vi',
 	'id',
 	'th',
+	'bo',
 ]);
 
 export type Translator = (key: LocaleKey, vars?: Record<string, string | number>) => string;
 export type PluralTranslator = (baseKey: 'overview.streakValue', count: number) => string;
+
+export const isSupportedLocale = (value: unknown): value is LocaleCode => {
+	return typeof value === 'string' && Object.prototype.hasOwnProperty.call(DICTIONARIES, value);
+};
+
+export const isLanguageSetting = (value: unknown): value is LanguageSetting => {
+	return value === 'system' || isSupportedLocale(value);
+};
 
 export const resolveLocale = (obsidianLanguage?: string): LocaleCode => {
 	if (!obsidianLanguage) return FALLBACK_LOCALE;
@@ -87,6 +135,16 @@ export const resolveLocale = (obsidianLanguage?: string): LocaleCode => {
 	}
 
 	return FALLBACK_LOCALE;
+};
+
+export const resolveEffectiveLocale = (
+	preference: LanguageSetting | unknown,
+	obsidianLanguage?: string
+): LocaleCode => {
+	if (isSupportedLocale(preference)) {
+		return preference;
+	}
+	return resolveLocale(obsidianLanguage);
 };
 
 export const createTranslator = (locale: LocaleCode): Translator => {
