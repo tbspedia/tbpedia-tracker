@@ -143,16 +143,34 @@ export default class EasyTrackerPlugin extends Plugin {
 			// END FORK
 		});
 
+		// FORK(tbspedia): preserve callout/blockquote prefix when inserting blocks
+		const insertLinesInContext = (editor: Editor, lines: string[]): void => {
+			const cursor = editor.getCursor('from');
+			const currentLine = editor.getLine(cursor.line) || '';
+			const match = currentLine.match(/^((?:>\s*)+)/);
+			const prefix = match ? match[1] : '';
+			if (!prefix) {
+				editor.replaceSelection(lines.join('\n'));
+				return;
+			}
+			const formatted = lines.map((line, index) => {
+				if (index === 0 && cursor.ch > 0) return line;
+				return line === '' ? prefix.trimEnd() : `${prefix}${line}`;
+			});
+			editor.replaceSelection(formatted.join('\n'));
+		};
+		// END FORK
+
 		// Insert a bare heatmap block
 		this.addCommand({
 			id: 'insert-calendar-heatmap',
 			name: this.t('command.insertCalendarHeatmap'),
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				editor.replaceSelection([
+				insertLinesInContext(editor, [
 					'```tbpedia-tracker-year-calendar-heatmap',
 					'```',
 					'',
-				].join('\n'));
+				]);
 			}
 		});
 
@@ -161,7 +179,7 @@ export default class EasyTrackerPlugin extends Plugin {
 			id: 'insert-check-in-component',
 			name: this.t('command.insertCheckInComponent'),
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				editor.replaceSelection([
+				insertLinesInContext(editor, [
 					'',
 					'```tbpedia-tracker-daily-overview', '```',
 					'```tbpedia-tracker-year-calendar-heatmap', '```',
@@ -172,7 +190,7 @@ export default class EasyTrackerPlugin extends Plugin {
 					'```',
 					'```tbpedia-tracker-my-goal', this.t('card.goalPlaceholder'), '```',
 					''
-				].join('\n'));
+				]);
 			},
 		});
 
@@ -181,7 +199,7 @@ export default class EasyTrackerPlugin extends Plugin {
 			id: 'insert-single-check-in-component',
 			name: this.t('command.insertSingleCheckInComponent'),
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				editor.replaceSelection([
+				insertLinesInContext(editor, [
 					'',
 					'```tbpedia-tracker-daily-overview', '```',
 					'```tbpedia-tracker-year-calendar-heatmap', '```',
@@ -190,7 +208,7 @@ export default class EasyTrackerPlugin extends Plugin {
 					'```',
 					'```tbpedia-tracker-my-goal', this.t('card.goalPlaceholder'), '```',
 					''
-				].join('\n'));
+				]);
 			},
 		});
 
@@ -198,7 +216,7 @@ export default class EasyTrackerPlugin extends Plugin {
 			id: 'insert-daily-overview',
 			name: this.t('command.insertDailyOverview'),
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				editor.replaceSelection(['```tbpedia-tracker-daily-overview', '```', ''].join('\n'));
+				insertLinesInContext(editor, ['```tbpedia-tracker-daily-overview', '```', '']);
 			},
 		});
 
@@ -206,7 +224,7 @@ export default class EasyTrackerPlugin extends Plugin {
 			id: 'insert-my-goal',
 			name: this.t('command.insertMyGoal'),
 			editorCallback: (editor: Editor, _view: MarkdownView) => {
-				editor.replaceSelection(['```tbpedia-tracker-my-goal', this.t('card.goalPlaceholder'), '```', ''].join('\n'));
+				insertLinesInContext(editor, ['```tbpedia-tracker-my-goal', this.t('card.goalPlaceholder'), '```', '']);
 			},
 		});
 
