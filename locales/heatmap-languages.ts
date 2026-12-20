@@ -29,4 +29,10 @@ export function registerHeatmapLanguages(): void {
 		legend: { less: 'น้อย', more: 'มาก' },
 		tooltip: (value: number, date: string) => `${date}: ${value}`,
 	};
+	languages.bo = {
+		locale: 'bo',
+		legend: { less: 'ཉུང་བ།', more: 'མང་བ།' },
+		weekdays: ['ཉི་མ་', 'ཟླ་བ་', 'མིག་དམར་', 'ལྷག་པ་', 'ཕུར་བུ་', 'པ་སངས་', 'སྤེན་པ་'],
+		tooltip: (value: number, date: string) => `${date}：${value}`,
+	};
 }

@@ -15,7 +15,7 @@
 - 概览、热力图、连续天数等信息一目了然。
 - 支持自定义模块：可随意增删、移动各个区块。
 - 支持桌面端（Windows、macOS、Linux）与移动端（iOS、Android），热力图支持触控点击提示。
-- 自动跟随 Obsidian 界面语言（支持 13 种语言），周起始日可选。
+- 支持跟随 Obsidian 界面语言或手动选择语言（支持 14 种语言），周起始日可选。
 
 ## 使用方法
 
@@ -55,20 +55,22 @@ tbpedia-tracker-value:
 
 ## 支持语言
 
-True Buddha Pedia Tracker 自动跟随 Obsidian 界面语言，支持以下 13 种语言：
+True Buddha Pedia Tracker 支持以下 14 种语言：
 
-`ja`、`en`、`fr`、`es`、`de`、`nl`、`sv`、`ko`、`zh-TW`、`zh-CN`、`vi`、`id`、`th`
+`ja`、`en`、`fr`、`es`、`de`、`nl`、`sv`、`ko`、`zh-TW`、`zh-CN`、`vi`、`id`、`th`、`bo`
+
+可在 **设置 → True Buddha Pedia Tracker → 界面语言** 中选择 **跟随 Obsidian 语言**（默认）或手动指定以上任意语言；超出该列表的语言默认回退为英文（`en`）。
 
 界面翻译欢迎社区审校与提交 Pull Request 改进。
 
 ## 分支说明
 
-本项目基于 [hunter-ji/obsidian-easy-tracker](https://github.com/hunter-ji/obsidian-easy-tracker)（MIT 协议）进行分支增强，新增了 Frontmatter 存储、阅读模式打卡、13 种语言本地化、移动端触控支持，并将代码块语法统一为 `tbpedia-tracker-*`（不再兼容 `easy-tracker-*`）。差异清单与上游同步流程请参阅 [UPSTREAM.md](./UPSTREAM.md)。
+本项目基于 [hunter-ji/obsidian-easy-tracker](https://github.com/hunter-ji/obsidian-easy-tracker)（MIT 协议）进行分支增强，新增了 Frontmatter 存储、阅读模式打卡、14 种语言本地化、移动端触控支持，并将代码块语法统一为 `tbpedia-tracker-*`（不再兼容 `easy-tracker-*`）。差异清单与上游同步流程请参阅 [UPSTREAM.md](./UPSTREAM.md)。
 
 ## 个性化
 
 - 编辑按钮块内容即可自定义标签和数值。
 - 模块可自由移动、增删。
-- 在 **设置 → True Buddha Pedia Tracker** 中切换周起始日。
+- 在 **设置 → True Buddha Pedia Tracker** 中切换界面语言与周起始日。
 
 无需复杂设置，插入即用，轻松追踪你的目标。
