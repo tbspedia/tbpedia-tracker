@@ -450,6 +450,9 @@
             this.options = Object.assign({}, DEFAULT_OPTIONS, options);
             this.data = normalizeData(data);
             this.tooltipDisposer = null;
+            // FORK(tbspedia): track ResizeObserver disposer for callout expand/resize
+            this.trimDisposer = null;
+            // END FORK
             this.render();
         }
 
@@ -551,9 +554,15 @@
 
             gridWrapper.appendChild(grid);
             root.appendChild(gridWrapper);
+            // FORK(tbspedia): dispose previous resize observer before re-rendering
+            if (this.trimDisposer) {
+                this.trimDisposer();
+                this.trimDisposer = null;
+            }
             if (this.options.view === 'year') {
-				scheduleTrimToFit(this.container, grid);
-			}
+                this.trimDisposer = scheduleTrimToFit(this.container, grid);
+            }
+            // END FORK
 
             if (this.options.legend) {
                 const legendTexts = Object.assign({}, LANGUAGE_CONFIG.en.legend, languageConfig.legend);
@@ -588,6 +597,12 @@
         }
 
         destroy() {
+            // FORK(tbspedia): clean up resize observer on destroy
+            if (this.trimDisposer) {
+                this.trimDisposer();
+                this.trimDisposer = null;
+            }
+            // END FORK
             if (this.tooltipDisposer) {
                 this.tooltipDisposer();
                 this.tooltipDisposer = null;
@@ -605,8 +620,9 @@
         return column;
     }
 
+    // FORK(tbspedia): support folded callouts/containers via ResizeObserver
     function scheduleTrimToFit(container, grid) {
-        if (typeof window === 'undefined') return;
+        if (typeof window === 'undefined') return null;
         const executeTrim = () => {
             const availableWidth = container.clientWidth || container.getBoundingClientRect().width || 0;
             if (!availableWidth) return;
@@ -621,7 +637,16 @@
         } else {
             executeTrim();
         }
+        if (typeof window.ResizeObserver === 'function') {
+            const observer = new window.ResizeObserver(() => {
+                executeTrim();
+            });
+            observer.observe(container);
+            return () => observer.disconnect();
+        }
+        return null;
     }
+    // END FORK
 
     CalendarHeatmap.defaults = Object.assign({}, DEFAULT_OPTIONS);
     CalendarHeatmap.languages = LANGUAGE_CONFIG;
